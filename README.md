@@ -10,7 +10,7 @@ For a manual install, download `RadarClash-0.1.0-Windows.zip` from the [0.1.0 re
 
 Start NVDA and press **Play** in Steam. Radar Clash starts with the game. Both packages include the Python and Prism runtimes.
 
-On Linux (Steam with Proton), install with the Accessibility Mod Manager for Linux, which adds Prism's Linux bridges; the mod then speaks through Orca or Speech Dispatcher. This is not yet tested in the game. See [Linux support](docs/linux.md).
+On Linux (Steam with Proton), install with the Accessibility Mod Manager for Linux, which adds Prism's Linux bridges; the mod then speaks through the Linux screen reader. It has been played on a Steam Deck. See [Linux support](docs/linux.md).
 
 ## What it reads
 

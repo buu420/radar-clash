@@ -110,8 +110,8 @@ class Speech:
             function = getattr(self.dll, name)
             function.argtypes = args
             function.restype = result
-        # Under Wine, Prism's best choice can be UIA or Wine's SAPI. Both accept text, and no
-        # Linux screen reader hears it, so only Prism's Linux bridges are used there.
+        # Under Wine without Orca, Prism's best choice is a Windows voice that Wine provides. It
+        # accepts text no Linux user hears, so only Prism's Linux bridges are used there.
         self.wine = running_under_wine() if wine is None else wine
         self.bridge_reported = False
         if self.wine:
