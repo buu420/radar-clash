@@ -10,6 +10,8 @@ For a manual install, download `RadarClash-0.1.0-Windows.zip` from the [0.1.0 re
 
 Start NVDA and press **Play** in Steam. Radar Clash starts with the game. Both packages include the Python and Prism runtimes.
 
+On Linux (Steam with Proton), install with the Accessibility Mod Manager for Linux, which adds Prism's Linux bridges; the mod then speaks through Orca or Speech Dispatcher. This is not yet tested in the game. See [Linux support](docs/linux.md).
+
 ## What it reads
 
 The reader uses the collection's menu state and message files. It reads the main menu, the game and mode pickers, Options, Museum, Fighter Awards, and the Online Play menus for matchmaking, lobby setup, and leaderboards. Museum reads the gallery's item numbers and the music player's track names. Options and the game settings menus read the highlighted setting and value.
@@ -45,4 +47,4 @@ The [native build instructions](https://github.com/buu420/radar-clash/blob/v0.1.
 
 ## License
 
-Radar Clash is licensed under GPLv3. The distance tone uses the audio design from Fighting Chance, Z Sense, and Echo Stone. The ZIP includes notices for [Prism](https://github.com/ethindp/prism/tree/c21d49c6f294ab621cbca3e70cce29fd365dd467), [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases/tag/v9.7.4), and [Python](https://www.python.org/downloads/release/python-31210/) in `CollectionAccess\licenses`.
+Radar Clash is licensed under GPLv3. The distance tone uses the audio design from Fighting Chance, Z Sense, and Echo Stone. The ZIP includes notices for [Prism 0.18.3](https://github.com/ethindp/prism/tree/v0.18.3), [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases/tag/v9.7.4), and [Python](https://www.python.org/downloads/release/python-31210/) in `CollectionAccess\licenses`.
