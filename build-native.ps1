@@ -43,6 +43,9 @@ foreach ($name in $modules) {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot "mvcfc_access\$name") -Destination $moduleDir
 }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'README.md') -Destination $mod
+$docs = Join-Path $mod 'docs'
+New-Item -ItemType Directory -Path $docs | Out-Null
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'docs\linux.md') -Destination $docs
 Push-Location -LiteralPath $PSScriptRoot
 try {
     py -3.12 -c 'import sys,wave; from mvcfc_access.cues import SAMPLE_RATE,beacon_pcm; f=wave.open(sys.argv[1],"wb"); f.setparams((2,2,SAMPLE_RATE,0,"NONE","not compressed")); f.writeframes(beacon_pcm()); f.close()' (Join-Path $mod 'distance.wav')

@@ -367,7 +367,7 @@ def run() -> None:
             process = ReadOnlyProcess.current()
             cleanup.callback(process.close)
             reader = NativeMenuReader(process, game_dir=executable.parent)
-            LOG.info("Radar Clash 0.1.0 attached to Steam build 18370838. Reader revision 7. Prism backend %s.",
+            LOG.info("Radar Clash 0.1.1 attached to Steam build 18370838. Reader revision 7. Prism backend %s.",
                      speech.backend_name or "unavailable")
             _poll(process, reader, speech, Beacon(base / "distance.wav"))
         except Exception as error:
