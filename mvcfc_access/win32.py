@@ -76,8 +76,26 @@ class ReadOnlyProcess:
         return data.raw if ok and count.value == length else b""
 
 
+# Prism's backend ids for its Wine bridges, in Prism's own priority order (include/prism.h).
+LINUX_BRIDGES = (
+    0x10AA1FC05A17F96C,  # PRISM_BACKEND_ORCA
+    0xE3D6F895D949EBFE,  # PRISM_BACKEND_SPEECH_DISPATCHER
+    0x478B44F14AD3D89C,  # PRISM_BACKEND_SPIEL
+)
+PRISM_BACKEND_IS_SUPPORTED_AT_RUNTIME = 1
+PRISM_OK, PRISM_ERROR_ALREADY_INITIALIZED = 0, 15
+
+
+def running_under_wine() -> bool:
+    """Wine and Proton export wine_get_version from ntdll; Windows does not."""
+    try:
+        return hasattr(c.WinDLL("ntdll"), "wine_get_version")
+    except OSError:
+        return False
+
+
 class Speech:
-    def __init__(self, library: Path):
+    def __init__(self, library: Path, wine: bool | None = None):
         self.dll = c.CDLL(str(library.resolve()), winmode=0x00001100)
         signatures = {
             "prism_init": ([c.c_void_p], c.c_void_p),
@@ -92,14 +110,51 @@ class Speech:
             function = getattr(self.dll, name)
             function.argtypes = args
             function.restype = result
+        # Under Wine without Orca, Prism's best choice is a Windows voice that Wine provides. It
+        # accepts text no Linux user hears, so only Prism's Linux bridges are used there.
+        self.wine = running_under_wine() if wine is None else wine
+        self.bridge_reported = False
+        if self.wine:
+            bridge_api = {
+                "prism_registry_create": ([c.c_void_p, c.c_uint64], c.c_void_p),
+                "prism_backend_get_features": ([c.c_void_p], c.c_uint64),
+                "prism_backend_initialize": ([c.c_void_p], c.c_int),
+            }
+            for name, (args, result) in bridge_api.items():
+                function = getattr(self.dll, name)
+                function.argtypes = args
+                function.restype = result
         self.context = self.dll.prism_init(None)
         self.backend = None
         self.open_backend()
+        if self.wine and not self.backend:
+            logging.getLogger("mvcfc").info(
+                "Wine detected: no Prism Linux bridge (Orca, Speech Dispatcher, Spiel) is available yet; retrying.")
 
     def open_backend(self) -> bool:
         if self.context and not self.backend:
-            self.backend = self.dll.prism_registry_create_best(self.context)
+            if self.wine:
+                self.backend = self.open_linux_bridge()
+            else:
+                self.backend = self.dll.prism_registry_create_best(self.context)
         return bool(self.backend)
+
+    def open_linux_bridge(self):
+        """Return the first Prism Linux bridge that starts, or None. Never Prism's best choice."""
+        for backend_id in LINUX_BRIDGES:
+            backend = self.dll.prism_registry_create(self.context, backend_id)
+            if not backend:
+                continue
+            # Unlike create_best, a backend created by id must be initialized here.
+            if (self.dll.prism_backend_get_features(backend) & PRISM_BACKEND_IS_SUPPORTED_AT_RUNTIME
+                    and self.dll.prism_backend_initialize(backend) in (PRISM_OK, PRISM_ERROR_ALREADY_INITIALIZED)):
+                if not self.bridge_reported:
+                    self.bridge_reported = True
+                    name = (self.dll.prism_backend_name(backend) or b"").decode("utf-8", "replace")
+                    logging.getLogger("mvcfc").info("Wine detected: speech uses Prism's Linux bridge %s.", name)
+                return backend
+            self.dll.prism_backend_free(backend)
+        return None
 
     @property
     def backend_name(self) -> str:

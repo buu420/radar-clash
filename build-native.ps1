@@ -15,7 +15,7 @@ foreach ($file in $files) { $null = Get-Item -LiteralPath $file }
 if ((Get-FileHash -LiteralPath $LoaderDll).Hash -ne '031A3E5576D91DCE1E438D36B9A3D462C7334AB4791990A8FF1E3DDC0E132DAF') {
     throw 'Unexpected x64 ASI loader.'
 }
-if ((Get-FileHash -LiteralPath $PrismDll).Hash -ne '402CC717D01B8B6574ADBCB7A1627D30C078061D6BE2B9664958F661EA0AEC75') {
+if ((Get-FileHash -LiteralPath $PrismDll).Hash -ne '7C7D09C8C7306E8E1A0C46D603CCB2A391C194C77843400C11B746E7DD56A467') {
     throw 'Unexpected Prism runtime.'
 }
 
